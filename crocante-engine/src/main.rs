@@ -29,9 +29,13 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             };
             let adapter = pollster::block_on(instance.request_adapter(&adapter_options)) //instance.request_adapter(&adapter_options) creates a Future that will resolve to an adapter compatible with your surface or an error. The & lends wgpu the settings for the request.
                 .expect("Failed to find a compatible GPU adapter.");
+            let (_device, _queue) = pollster::block_on(adapter.request_device(&Default::default())) // Crocante will use the device to create graphics resources and record commands, then use the queue to submit those commands to the GPU. adapter.request_device(...) requests a connection to the selected GPU.
+                .expect("Failed to create GPU service.");
+            let size = window.inner_size(); //We’ll pass size.width and size.height to wgpu so its frame textures match the window’s pixel dimensions.
+            let config = surface.get_default_config(&adapter, size.width, size.height) //surface.get_default_config(...) chooses settings for presenting frames, including the pixel format and presentation mode. &adapter tells wgpu which GPU’s capabilities to use.
+                .expect("No compatible surface configuration.");  
             self.window = Some(window); //window is the local window created in the previous statement. Passing it into Some moves ownership into the application’s field. It does not create or copy another window.
             //App now keeps the window alive after resumed returns. Later event callbacks can access that same window through self.window.
-            
         }
     }
 
