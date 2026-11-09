@@ -8,7 +8,7 @@ use winit::event::WindowEvent; //event is Winit’s module containing event type
 
 #[derive(Default)] //Asks Rust to generate a default initialization for the structure immediately below it.
 struct App { //Defines a structure named App: a container for state that persists between operating-system events.
-    window: Option<Window>, //Declares a field named window. Option<Window> expresses two valid states: None means no window exists yet; Some(window) holds an existing window.
+    window: Option<std::sync::Arc<Window>>, //It lets App and the future rendering surface each keep the same operating-system window alive. Arc::new(window) moves the window created into shared ownership.
 }
 
 impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt responds to application and window events
@@ -19,7 +19,16 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 .with_title("Rosenblatt"); //we now have the configuration we’ll pass to the operating system when creating the game window.
             let window = event_loop.create_window(attributes)
                 .expect("Failed to create a window"); //this is the call that will create Rosenblatt’s operating-system window when the callback runs.
-            let instance = wgpu::Instance::default() //wgpu::Instance is the entry point for selecting a GPU and creating a surface, which lets Crocante present rendered frames in Rosenblatt’s window.
+            let window = std::sync::Arc::new(window); //introduces a new binding window with the same name.
+            let instance = wgpu::Instance::default(); //wgpu::Instance is the entry point for selecting a GPU and creating a surface, which lets Crocante present rendered frames in Rosenblatt’s window.
+            let surface = instance.create_surface(window.clone())
+                .expect("Failed to create rendering surface"); //attaches a wgpu presentation surface to that window. We’ll use this surface to select a GPU that can present frames there.
+            let adapter_options = wgpu::RequestAdapterOptions { //wgpu::RequestAdapterOptions { ... } builds the settings for selecting an adapter, which is wgpu’s handle to a graphics device.
+                compatible_surface: Some(&surface), //compatible_surface: Some(&surface) requires the selected adapter to be able to present frames in Rosenblatt’s window. &surface borrows the surface created, and Some(...) supplies it as a requirement.
+                ..Default::default()
+            };
+            let adapter = pollster::block_on(instance.request_adapter(&adapter_options)) //instance.request_adapter(&adapter_options) creates a Future that will resolve to an adapter compatible with your surface or an error. The & lends wgpu the settings for the request.
+                .expect("Failed to find a compatible GPU adapter.");
             self.window = Some(window); //window is the local window created in the previous statement. Passing it into Some moves ownership into the application’s field. It does not create or copy another window.
             //App now keeps the window alive after resumed returns. Later event callbacks can access that same window through self.window.
             
