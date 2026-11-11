@@ -52,6 +52,28 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _: WindowId, event: WindowEvent) { //fn window_event(...) defines the callback Winit calls when a window receives an event, such as a key press, resize, or close request. event_loop: &ActiveEventLoop gives the callback borrowed access to the running loop. We’ll use it to exit when the player clicks the close button.
         if let WindowEvent::CloseRequested = event {
             event_loop.exit() //WindowEvent::CloseRequested is the variant Winit sends when the user requests to close the window, such as by clicking its close button.
+        }   
+        else if let WindowEvent::Resized(size) = event { //WindowEvent::Resized(size) matches a change in the window’s content area and binds its new dimensions to size. The width and height are in physical pixels.
+            if size.width == 0 || size.height == 0 {
+                return;
+            }
+            let Some(renderer) = &self.renderer else { //Some(renderer) gives the resize branch a borrowed renderer. We’ll use its surface and device to apply the new dimensions. If a resize arrives before graphics initialization finishes, else { return; } ends that callback.
+                return;
+            };
+            let mut config = renderer.surface.get_configuration()
+                .expect("Rendering surface must be configured.");
+            config.width = size.width;
+            config.height = size.height;
+            renderer.surface.configure(&renderer.device, &config);
+            if let Some(window) = &self.window {
+                window.request_redraw();
+            }
+        } 
+        
+        else if let WindowEvent::Occluded(false) = event {
+            if let Some(window) = &self.window  {
+                window.request_redraw();
+            };
         } else if let WindowEvent::RedrawRequested = event {
             let Some(renderer) = &self.renderer else {
                 return;
@@ -65,6 +87,21 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             let mut encoder = renderer.device.create_command_encoder(&Default::default()); //creates an encoder that records GPU commands for this frame.
             let load = wgpu::LoadOp::Clear(wgpu::Color::BLUE);
             let store = wgpu::StoreOp::Store;
+            let ops = wgpu::Operations { load, store };
+            let color_attachment = wgpu::RenderPassColorAttachment {
+                view: &view, //selects the acquired frame’s texture view as the color target.
+                depth_slice: None, //leaves the 3D texture slice selector empty because the frame texture is 2D.
+                resolve_target: None,
+                ops,
+            };
+            let color_attachments = [Some(color_attachment)];
+            let pass_descriptor = wgpu::RenderPassDescriptor {
+                color_attachments: &color_attachments,
+                ..Default::default()
+            };
+            drop(encoder.begin_render_pass(&pass_descriptor)); //encoder.begin_render_pass(&pass_descriptor) opens a pass whose attachment clears the frame to blue at the start and stores the pixels at the end. drop(...) ends the pass immediately, leaving its recorded work in the encoder. The clear and store operations are all this pass needs.
+            renderer.queue.submit([encoder.finish()]); //encoder.finish() turns that work into a command buffer. The brackets make it a one-element array, and queue.submit(...) sends it to the GPU for execution.
+            renderer.queue.present(frame); //renderer.queue.present(frame) takes ownership of the acquired SurfaceTexture and schedules it for display after the submitted clear. That’s the step that makes the blue pixels visible in Rosenblatt’s window.
         }
     }
 }
