@@ -36,12 +36,14 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             };
             let adapter = pollster::block_on(instance.request_adapter(&adapter_options)) //instance.request_adapter(&adapter_options) creates a Future that will resolve to an adapter compatible with your surface or an error. The & lends wgpu the settings for the request.
                 .expect("Failed to find a compatible GPU adapter.");
-            let (device, _queue) = pollster::block_on(adapter.request_device(&Default::default())) // Crocante will use the device to create graphics resources and record commands, then use the queue to submit those commands to the GPU. adapter.request_device(...) requests a connection to the selected GPU.
+            let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())) // Crocante will use the device to create graphics resources and record commands, then use the queue to submit those commands to the GPU. adapter.request_device(...) requests a connection to the selected GPU.
                 .expect("Failed to create GPU service.");
             let size = window.inner_size(); //We’ll pass size.width and size.height to wgpu so its frame textures match the window’s pixel dimensions.
             let config = surface.get_default_config(&adapter, size.width, size.height) //surface.get_default_config(...) chooses settings for presenting frames, including the pixel format and presentation mode. &adapter tells wgpu which GPU’s capabilities to use.
                 .expect("No compatible surface configuration.");  
             surface.configure(&device, &config); //surface.configure(...) prepares the surface to supply frame textures that Crocante can render into and present in Rosenblatt’s window. &device lends wgpu the GPU device that will render those frames. &config supplies the chosen dimensions, pixel format, and presentation mode.
+            self.renderer = Some(Renderer { surface, device, queue });
+            window.request_redraw();
             self.window = Some(window); //window is the local window created in the previous statement. Passing it into Some moves ownership into the application’s field. It does not create or copy another window.
             //App now keeps the window alive after resumed returns. Later event callbacks can access that same window through self.window.
         }
@@ -50,6 +52,19 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _: WindowId, event: WindowEvent) { //fn window_event(...) defines the callback Winit calls when a window receives an event, such as a key press, resize, or close request. event_loop: &ActiveEventLoop gives the callback borrowed access to the running loop. We’ll use it to exit when the player clicks the close button.
         if let WindowEvent::CloseRequested = event {
             event_loop.exit() //WindowEvent::CloseRequested is the variant Winit sends when the user requests to close the window, such as by clicking its close button.
+        } else if let WindowEvent::RedrawRequested = event {
+            let Some(renderer) = &self.renderer else {
+                return;
+            };
+            let current_texture = renderer.surface.get_current_texture();  
+            use wgpu::CurrentSurfaceTexture::{Suboptimal, Success};
+            let (Success(frame) | Suboptimal(frame)) = current_texture else {
+                return;
+            };
+            let view = frame.texture.create_view(&Default::default()); //gives the render pass access to the frame’s texture.
+            let mut encoder = renderer.device.create_command_encoder(&Default::default()); //creates an encoder that records GPU commands for this frame.
+            let load = wgpu::LoadOp::Clear(wgpu::Color::BLUE);
+            let store = wgpu::StoreOp::Store;
         }
     }
 }
