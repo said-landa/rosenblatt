@@ -108,8 +108,8 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
 
 fn main() {
     let event_loop = EventLoop::new().expect("Failed to create event loop."); //Creates the event-loop context and stores it in event_loop. This initializes the platform machinery needed to create windows and eventually receive events. Creation can fail; expect(...) stops startup with that message if it does.
-    event_loop.set_control_flow(ControlFlow::Poll); //Configures the loop to begin another iteration immediately after finishing one, once we start it. This supports a game that continues updating while the player leaves the controls untouched.
-    let mut app = App::default(); //we now construct the application state that will persist between events once connected to the event loop.
+    event_loop.set_control_flow(ControlFlow::Wait); //Wait for an event when idle.
+    let mut app = App::default();
     event_loop.run_app(&mut app)
         .expect("Failed to run event loop.")
 }
