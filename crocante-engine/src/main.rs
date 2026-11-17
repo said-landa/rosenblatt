@@ -51,6 +51,12 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 compilation_options: Default::default(),
                 buffers: &[],
             };
+            let fragment = wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs_main"), //This tells wgpu which function in the shader module to run for the fragment stage.
+                compilation_options: Default::default(),
+                targets: &targets,
+            }
             self.renderer = Some(Renderer { surface, device, queue });
             window.request_redraw();
             self.window = Some(window); //window is the local window created in the previous statement. Passing it into Some moves ownership into the application’s field. It does not create or copy another window.
