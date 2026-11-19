@@ -56,6 +56,9 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 entry_point: Some("fs_main"), //This tells wgpu which function in the shader module to run for the fragment stage.
                 compilation_options: Default::default(),
                 targets: &targets,
+            };
+            let pipeline_descriptor = wgpu::RenderPipelineDescriptor {
+                label: Some("Triangle pipeline"),
             }
             self.renderer = Some(Renderer { surface, device, queue });
             window.request_redraw();
