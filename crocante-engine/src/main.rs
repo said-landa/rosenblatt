@@ -59,6 +59,11 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             };
             let pipeline_descriptor = wgpu::RenderPipelineDescriptor {
                 label: Some("Triangle pipeline"),
+                layout: None,
+                vertex,
+                primitive: Default::default(),
+                depth_stencil: None,
+                multisample: Default::default(),
             }
             self.renderer = Some(Renderer { surface, device, queue });
             window.request_redraw();
