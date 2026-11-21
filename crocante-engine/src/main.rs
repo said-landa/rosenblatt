@@ -64,6 +64,8 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 primitive: Default::default(),
                 depth_stencil: None,
                 multisample: Default::default(),
+                fragment: Some(fragment),
+                multiview_mask: None,
             }
             self.renderer = Some(Renderer { surface, device, queue });
             window.request_redraw();
