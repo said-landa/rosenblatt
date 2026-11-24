@@ -5,6 +5,7 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop}; //EventLoop pr
 use winit::window::{Window, WindowId}; //Makes Winit’s Window type available by its short name. This represents the operating-system window that will eventually display the game. WindowId identifies which window an event belongs to. It identifies the window without containing or owning the window itself.
 use winit::application::ApplicationHandler; //A contract describing methods an application provides to receive events. We’ll implement it for App, so Winit can call our code when the application resumes or its window receives input.
 use winit::event::WindowEvent; //event is Winit’s module containing event types. For Rosenblatt, these events will let the engine react when the player presses a key, resizes the window, or requests that it close. A Resized event, for example, carries the new dimensions.
+use wgpu::util::DeviceExt;
 
 #[derive(Default)] //Asks Rust to generate a default initialization for the structure immediately below it.
 struct App { //Defines a structure named App: a container for state that persists between operating-system events.
@@ -46,12 +47,22 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             surface.configure(&device, &config); //surface.configure(...) prepares the surface to supply frame textures that Crocante can render into and present in Rosenblatt’s window. &device lends wgpu the GPU device that will render those frames. &config supplies the chosen dimensions, pixel format, and presentation mode.
             let color_target = wgpu::ColorTargetState::from(config.format);
             let targets = [Some(color_target)];
-            let vertices: [[f32; 2]; 3] = []
+            let vertices: [[f32; 2]; 3] = [
+                [0.0, 0.5],
+                [-0.5, -0.5],
+                [0.5, -0.5]
+            ];
+            let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("Triangle vertices"),
+                contents: bytemuck::cast_slice(&vertices),
+                usage: wgpu::BufferUsages::VERTEX,
+            });
             let vertex = wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"),
                 compilation_options: Default::default(),
                 buffers: &[],
+
             };
             let fragment = wgpu::FragmentState {
                 module: &shader,
