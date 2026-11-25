@@ -57,6 +57,9 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 contents: bytemuck::cast_slice(&vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
+            let vertex_buffer_layout = wgpu::VertexBufferLayout {
+                array_stride: std::mem::size_of::<[f32; 2]>() as wgpu::BufferAddress,
+            }
             let vertex = wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"),
