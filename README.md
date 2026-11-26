@@ -1,6 +1,6 @@
 # Rosenblatt
 
-Rosenblatt is a 3D game about building a civilization and discovering how human technology emerges from the natural world. Starting with no manufactured possessions, players learn to turn stone, wood, plant fibers, and minerals into clothing, shelter, tools, machines, and eventually the technologies of modern life.
+Rosenblatt is a 3D game for iOS and Android about building a civilization and discovering how human technology emerges from the natural world. Starting with no manufactured possessions, players learn to turn stone, wood, plant fibers, and minerals into clothing, shelter, tools, machines, and eventually the technologies of modern life.
 
 Play alone or build alongside friends. The journey connects the first useful tool to a radio, a computer, and a satellite through the materials, processes, and inventions that make each achievement possible.
 
