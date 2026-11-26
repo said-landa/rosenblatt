@@ -18,6 +18,7 @@ struct Renderer { //struct Renderer defines a home for the graphics resources Cr
     device: wgpu::Device, //device keeps the GPU connection available after startup.
     queue: wgpu::Queue, //queue keeps the matching submission queue available.
     pipeline: wgpu::RenderPipeline,
+    vertex_buffer: wgpu::Buffer,
 }
 
 impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt responds to application and window events
@@ -47,7 +48,7 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             surface.configure(&device, &config); //surface.configure(...) prepares the surface to supply frame textures that Crocante can render into and present in Rosenblatt’s window. &device lends wgpu the GPU device that will render those frames. &config supplies the chosen dimensions, pixel format, and presentation mode.
             let color_target = wgpu::ColorTargetState::from(config.format);
             let targets = [Some(color_target)];
-            let vertices: [[f32; 2]; 3] = [
+            let vertices: [[f32; 5]; 3] = [
                 [0.0, 0.5],
                 [-0.5, -0.5],
                 [0.5, -0.5]
@@ -59,12 +60,14 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             });
             let vertex_buffer_layout = wgpu::VertexBufferLayout {
                 array_stride: std::mem::size_of::<[f32; 2]>() as wgpu::BufferAddress,
-            }
+                step_mode: wgpu::VertexStepMode::Vertex,
+                attributes: &wgpu::vertex_attr_array![0 => Float32x2],
+            };
             let vertex = wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"),
                 compilation_options: Default::default(),
-                buffers: &[],
+                buffers: &[Some(vertex_buffer_layout)],
 
             };
             let fragment = wgpu::FragmentState {
@@ -85,7 +88,7 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 cache: None,
             };
             let pipeline = device.create_render_pipeline(&pipeline_descriptor);
-            self.renderer = Some(Renderer { surface, device, queue, pipeline });
+            self.renderer = Some(Renderer { surface, device, queue, pipeline, vertex_buffer });
             window.request_redraw();
             self.window = Some(window); //window is the local window created in the previous statement. Passing it into Some moves ownership into the application’s field. It does not create or copy another window.
             //App now keeps the window alive after resumed returns. Later event callbacks can access that same window through self.window.
@@ -144,6 +147,7 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             };
            let mut pass = encoder.begin_render_pass(&pass_descriptor);
             pass.set_pipeline(&renderer.pipeline);
+            pass.set_vertex_buffer(0, renderer.vertex_buffer.slice(..));
             pass.draw(0..3, 0..1);
             drop(pass);
             renderer.queue.submit([encoder.finish()]); //encoder.finish() turns that work into a command buffer. The brackets make it a one-element array, and queue.submit(...) sends it to the GPU for execution.
