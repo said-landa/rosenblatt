@@ -49,9 +49,9 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             let color_target = wgpu::ColorTargetState::from(config.format);
             let targets = [Some(color_target)];
             let vertices: [[f32; 5]; 3] = [
-                [0.0, 0.5],
-                [-0.5, -0.5],
-                [0.5, -0.5]
+                [0.0, 0.5, 1.0, 0.0, 0.0],
+                [-0.5, -0.5, 0.0, 1.0, 0.0],
+                [0.5, -0.5, 0.0, 0.0, 1.0]
             ];
             let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("Triangle vertices"),
@@ -59,16 +59,15 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
                 usage: wgpu::BufferUsages::VERTEX,
             });
             let vertex_buffer_layout = wgpu::VertexBufferLayout {
-                array_stride: std::mem::size_of::<[f32; 2]>() as wgpu::BufferAddress,
+                array_stride: std::mem::size_of::<[f32; 5]>() as wgpu::BufferAddress,
                 step_mode: wgpu::VertexStepMode::Vertex,
-                attributes: &wgpu::vertex_attr_array![0 => Float32x2],
+                attributes: &wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x3],
             };
             let vertex = wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"),
                 compilation_options: Default::default(),
                 buffers: &[Some(vertex_buffer_layout)],
-
             };
             let fragment = wgpu::FragmentState {
                 module: &shader,
