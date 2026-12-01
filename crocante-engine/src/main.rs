@@ -48,8 +48,8 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             surface.configure(&device, &config); //surface.configure(...) prepares the surface to supply frame textures that Crocante can render into and present in Rosenblatt’s window. &device lends wgpu the GPU device that will render those frames. &config supplies the chosen dimensions, pixel format, and presentation mode.
             let color_target = wgpu::ColorTargetState::from(config.format);
             let targets = [Some(color_target)];
-            let vertices: [[f32; 5]; 3] = [
-                [0.0, 0.5, 1.0, 0.0, 0.0],
+            let vertices: [[f32; 5]; 4] = [
+                [-0.5, 0.5, 1.0, 0.0, 0.0],
                 [-0.5, -0.5, 0.0, 1.0, 0.0],
                 [0.5, -0.5, 0.0, 0.0, 1.0]
             ];
