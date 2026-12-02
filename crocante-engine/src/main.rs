@@ -50,14 +50,20 @@ impl ApplicationHandler for App { //This is where we’ll define how Rosenblatt 
             let targets = [Some(color_target)];
             let vertices: [[f32; 5]; 4] = [
                 [-0.5, 0.5, 1.0, 0.0, 0.0],
+                [0.5, 0.5, 1.0, 1.0, 1.0],
                 [-0.5, -0.5, 0.0, 1.0, 0.0],
                 [0.5, -0.5, 0.0, 0.0, 1.0]
             ];
+            let indices: [u16; 6] = [0, 2, 3, 0, 3, 1];
             let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("Triangle vertices"),
                 contents: bytemuck::cast_slice(&vertices),
                 usage: wgpu::BufferUsages::VERTEX,
             });
+            let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("Quad indices"),
+                contents: bytemuck::cast_slice(&indices),
+            })
             let vertex_buffer_layout = wgpu::VertexBufferLayout {
                 array_stride: std::mem::size_of::<[f32; 5]>() as wgpu::BufferAddress,
                 step_mode: wgpu::VertexStepMode::Vertex,
