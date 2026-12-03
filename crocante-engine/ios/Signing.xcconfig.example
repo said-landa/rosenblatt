@@ -1,0 +1,5 @@
+// Copy to Signing.xcconfig and supply the existing App Store Connect identity.
+PRODUCT_BUNDLE_IDENTIFIER = com.example.rosenblatt
+DEVELOPMENT_TEAM =
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

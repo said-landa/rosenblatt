@@ -4,7 +4,13 @@ Rosenblatt is a 3D game for iOS and Android about building a civilization and di
 
 Play alone or build alongside friends. The journey connects the first useful tool to a radio, a computer, and a satellite through the materials, processes, and inventions that make each achievement possible.
 
-The game is in early development. This README describes its intended experience; the gameplay systems described here are planned.
+The game is in early development. The first iPhone prototype is a small forest clearing where you gather stone and wood and assemble a stone axe. The sections below describe the broader game.
+
+## Play the iPhone prototype
+
+Hold the phone in landscape. Drag on the left to move and drag on the right to look around. Approach the stone and the fallen wood, then tap each **Gather** button when it appears. Bring both materials to the workbench and tap **Assemble Axe**. Gathered materials and the completed axe are saved on the device.
+
+See the [iPhone build and TestFlight instructions](crocante-engine/ios/BUILDING.md) to run it in Xcode and prepare an archive for your tester group.
 
 ## From raw materials to civilization
 
@@ -38,4 +44,4 @@ Rosenblatt will use its own engine, Crocante Engine, developed around the needs 
 
 The engine will grow alongside playable game experiences, with rendering, animation, assembly presentation, world interaction, and content tools developed as the game requires them. Existing libraries can provide foundations for individual systems.
 
-Desktop, mobile, and consoles are intended publishing destinations. Platform support and release readiness will be established through implementation, testing, and each platform's publishing process.
+iPhone is the first target for the engine. Android is a planned mobile target.

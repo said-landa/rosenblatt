@@ -1,13 +1,13 @@
-#Cargo.toml defines the executable package and its dependencies.
-
-
 [package]
 name = "crocante-engine"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
-winit = "0.30" #Window creation and event handling 
-wgpu = "30" #wgpu gives Crocante access to the GPU through a common Rust API. 30" lets Cargo select a compatible release from the 30 series.
-pollster = "1" #We’ll use it during desktop startup because resumed is synchronous and wgpu’s request for a GPU adapter returns a Future.
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[target.'cfg(target_os = "ios")'.dependencies]
 bytemuck = "1"
+pollster = "1"
+wgpu = { version = "30", default-features = false, features = ["std", "metal", "wgsl"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
